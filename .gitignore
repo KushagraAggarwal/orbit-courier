@@ -1,0 +1,12 @@
+node_modules/
+android/.build/
+android/dist/
+coverage/
+*.apk
+*.aab
+*.idsig
+*.p12
+*.jks
+dist/
+playwright-report/
+test-results/

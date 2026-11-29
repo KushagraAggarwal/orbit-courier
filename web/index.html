@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b111f">
+<title>Orbit Courier</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body><main>
+<header><div class="brand"><b>▲</b>ORBIT COURIER</div><div class="header-actions"><button id="daily" class="quiet">Daily</button><button id="missions" class="quiet">Missions</button></div></header>
+<div class="mission"><div><div class="overline" id="chapter"></div><h1 id="title"></h1></div><div class="score" id="goal"></div></div>
+<p id="brief"></p><div id="archive" hidden><label for="date">Daily archive</label><input type="date" id="date"><span id="dailyScore"></span></div>
+<div id="board" role="group" aria-label="Mission map"></div>
+<div class="legend"><span>▲ Courier</span><span><b>◆</b> Cargo</span><span><b class="exit">◎</b> Dock</span><span id="gateLegend" hidden><b class="locked">▣</b> Cargo gate</span></div>
+<p id="status" role="status"></p>
+<section class="panel" aria-label="Flight controls">
+<div class="program-head"><strong>Flight plan</strong><span id="count"></span></div>
+<div class="program" id="program" aria-label="Queued commands"></div>
+<div class="pad"><button id="boost" aria-pressed="false" title="Repeat the next direction twice">×2</button><button data-dir="0" aria-label="Up">↑</button><button data-dir="1" aria-label="Right">→</button><button data-dir="2" aria-label="Down">↓</button><button data-dir="3" aria-label="Left">←</button></div>
+<div class="actions"><button id="clear" class="quiet">Clear</button><button id="hint" class="quiet">Hint</button><button id="run" class="primary">Launch</button></div>
+</section>
+</main>
+<dialog id="picker"><div class="end"><strong>Choose a mission</strong><button id="closePicker">Close</button></div><div class="levels" id="levels"></div></dialog>
+<dialog id="result"><div class="overline">DELIVERY COMPLETE</div><h1 id="resultTitle"></h1><p id="learn"></p><div class="end"><button id="replay">Replay</button><button id="next" class="primary">Next mission</button></div></dialog>
+<script type="module" src="./src/game.js"></script>
+</body></html>
