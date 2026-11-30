@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body><main>
-<header><div class="brand"><b>▲</b>ORBIT COURIER</div><div class="header-actions"><button id="daily" class="quiet">Daily</button><button id="missions" class="quiet">Missions</button></div></header>
+<header><div class="brand"><b>▲</b>ORBIT COURIER</div><div class="header-actions"><button id="daily" class="quiet daily-entry">Daily Challenge</button><button id="missions" class="quiet">Missions</button></div></header>
 <div class="mission"><div><div class="overline" id="chapter"></div><h1 id="title"></h1></div><div class="score" id="goal"></div></div>
-<p id="brief"></p><div id="archive" hidden><label for="date">Daily archive</label><input type="date" id="date"><span id="dailyScore"></span></div>
+<p id="brief"></p><div id="archive" hidden><label for="date">Daily archive · 366 puzzles</label><div class="archive-controls"><button id="previousDay" aria-label="Previous day">←</button><input type="date" id="date"><button id="nextDay" aria-label="Next day">→</button></div><span id="dailyScore"></span></div>
 <div id="board" role="group" aria-label="Mission map"></div>
 <div class="legend"><span>▲ Courier</span><span><b>◆</b> Cargo</span><span><b class="exit">◎</b> Dock</span><span id="gateLegend" hidden><b class="locked">▣</b> Cargo gate</span></div>
 <p id="status" role="status"></p>
@@ -21,7 +21,7 @@
 <div class="actions"><button id="clear" class="quiet">Clear</button><button id="hint" class="quiet">Hint</button><button id="run" class="primary">Launch</button></div>
 </section>
 </main>
-<dialog id="picker"><div class="end"><strong>Choose a mission</strong><button id="closePicker">Close</button></div><div class="levels" id="levels"></div></dialog>
+<dialog id="picker"><div class="end"><strong>Campaign · 12 missions</strong><button id="closePicker">Close</button></div><button id="pickerDaily" class="daily-entry">Play Daily Challenges <small>Today and 365 previous puzzles</small></button><div class="levels" id="levels"></div></dialog>
 <dialog id="result"><div class="overline">DELIVERY COMPLETE</div><h1 id="resultTitle"></h1><p id="learn"></p><div class="end"><button id="replay">Replay</button><button id="next" class="primary">Next mission</button></div></dialog>
 <script type="module" src="./src/game.js"></script>
 </body></html>

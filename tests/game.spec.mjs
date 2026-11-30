@@ -37,9 +37,15 @@ test('the campaign supports hints, editing, collision recovery and saved stars',
 test('daily puzzles can be completed, replayed and re-opened from the archive', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2027-12-03T04:00:00Z'));
   await page.goto('/');
-  await button(page, 'Daily').click();
+  await button(page, 'Missions').click();
+  await page.getByRole('button', { name: /Play Daily Challenges/ }).click();
   await expect(page.getByText('DAILY CHALLENGE · 2027-12-03')).toBeVisible();
-  const archive = page.getByLabel('Daily archive');
+  await expect(button(page, 'Next day')).toBeDisabled();
+  await button(page, 'Previous day').click();
+  await expect(page.getByText('DAILY CHALLENGE · 2027-12-02')).toBeVisible();
+  await button(page, 'Next day').click();
+  await expect(page.getByText('DAILY CHALLENGE · 2027-12-03')).toBeVisible();
+  const archive = page.getByLabel('Daily archive · 366 puzzles');
   await expect(archive).toHaveAttribute('min', '2026-12-03');
   await expect(archive).toHaveAttribute('max', '2027-12-03');
   const date = '2027-12-02';
@@ -56,7 +62,7 @@ test('daily puzzles can be completed, replayed and re-opened from the archive', 
   await expect(button(page, 'Launch')).toBeDisabled();
 
   await page.reload();
-  await button(page, 'Daily').click();
+  await button(page, 'Daily Challenge').click();
   await archive.fill(date);
   await expect(page.getByText('★ Best route', { exact: true })).toBeVisible();
 });
@@ -64,7 +70,7 @@ test('daily puzzles can be completed, replayed and re-opened from the archive', 
 test('the narrow layout keeps flight controls inside the viewport', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/');
-  await button(page, 'Daily').click();
+  await button(page, 'Daily Challenge').click();
   await expect(page.getByRole('group', { name: 'Mission map' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await button(page, '×2').click();

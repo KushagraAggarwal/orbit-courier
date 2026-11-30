@@ -1,14 +1,16 @@
 import { limit, makeMap, shortest } from './engine.js';
 
 const dayMs = 86_400_000;
-export const firstDaily = '2026-11-29';
 export const utcDate = (date = new Date()) => date.toISOString().slice(0, 10);
+
+export function shiftDate(date, days) {
+  return utcDate(new Date(Date.parse(date) + days * dayMs));
+}
 
 export function archiveRange(date = new Date()) {
   const latest = utcDate(date);
-  if (latest < firstDaily) return { earliest: firstDaily, latest: firstDaily };
-  const oldest = utcDate(new Date(Date.parse(latest) - 365 * dayMs));
-  return { earliest: oldest < firstDaily ? firstDaily : oldest, latest };
+  const oldest = shiftDate(latest, -365);
+  return { earliest: oldest, latest };
 }
 
 function randomFor(date) {

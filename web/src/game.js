@@ -1,5 +1,5 @@
 import { arrows, delivered, limit, missions, move, parse, shortest } from './engine.js';
-import { archiveRange, dailyMission } from './daily.js';
+import { archiveRange, dailyMission, shiftDate } from './daily.js';
 import { loadScores, recordScore } from './storage.js';
 
 const byId = id => document.getElementById(id);
@@ -50,10 +50,16 @@ function drawArchive() {
   field.min = earliest;
   field.max = latest;
   field.value = date;
+  drawArchiveControls();
   const score = best['daily:' + date];
   byId('dailyScore').textContent = score
     ? (score === ideal.length ? '★ Best route' : 'Best: ' + score + ' commands')
     : 'UTC · New puzzle each day';
+}
+function drawArchiveControls() {
+  const { earliest, latest } = archiveRange();
+  byId('previousDay').disabled = busy || !date || date <= earliest;
+  byId('nextDay').disabled = busy || !date || date >= latest;
 }
 function drawBoard() {
   board.classList.toggle('running', busy);
@@ -93,6 +99,7 @@ function drawPlan() {
   byId('missions').disabled = busy;
   byId('daily').disabled = busy;
   byId('date').disabled = busy;
+  drawArchiveControls();
   program.replaceChildren();
   if (!plan.length) {
     const empty = document.createElement('p');
@@ -213,7 +220,14 @@ byId('clear').onclick = () => {
 byId('run').onclick = launch;
 byId('hint').onclick = hint;
 byId('missions').onclick = openPicker;
-byId('daily').onclick = () => select(null, archiveRange().latest);
+function openDaily() {
+  if (picker.open) picker.close();
+  select(null, archiveRange().latest);
+}
+byId('daily').onclick = openDaily;
+byId('pickerDaily').onclick = openDaily;
+byId('previousDay').onclick = () => select(null, shiftDate(date, -1));
+byId('nextDay').onclick = () => select(null, shiftDate(date, 1));
 byId('date').onchange = event => {
   if (event.target.value && event.target.validity.valid) select(null, event.target.value);
 };

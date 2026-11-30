@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { delivered, limit, makeMap, missions, move, parse, shortest } from '../web/src/engine.js';
-import { archiveRange, dailyMission, firstDaily, utcDate } from '../web/src/daily.js';
+import { archiveRange, dailyMission, utcDate } from '../web/src/daily.js';
 import { loadScores, recordScore } from '../web/src/storage.js';
 
 function checkSolution(map) {
@@ -44,15 +44,16 @@ test('a repeat can collect cargo and then cross a gate in the same command', () 
   assert.equal(shortest(makeMap('', '', ['S#CD'], true), { pos: 0, cargo: false }), null);
 });
 
-test('the first 730 UTC days produce distinct deterministic playable maps', () => {
+test('365 archive dates and 730 launch and future dates have distinct playable maps', () => {
   const maps = new Set();
   const themes = new Set();
-  for (let i = 0; i < 730; i++) {
-    const date = utcDate(new Date(Date.parse(firstDaily) + i * 86_400_000));
+  for (let i = -365; i < 730; i++) {
+    const date = utcDate(new Date(Date.parse('2026-11-29') + i * 86_400_000));
     const map = dailyMission(date);
     assert.deepEqual(dailyMission(date), map);
     assert.ok(!maps.has(map.tiles), 'duplicate map for ' + date);
-    assert.ok(checkSolution(map) >= 7, 'too short on ' + date);
+    const commands = checkSolution(map);
+    if (i >= 0) assert.ok(commands >= 7, 'too short on ' + date);
     assert.equal(map.tiles.split('S').length, 2);
     assert.equal(map.tiles.split('C').length, 2);
     assert.equal(map.tiles.split('D').length, 2);
@@ -64,7 +65,7 @@ test('the first 730 UTC days produce distinct deterministic playable maps', () =
 });
 
 test('the archive uses UTC, retains 366 dates and rejects impossible dates', () => {
-  assert.deepEqual(archiveRange(new Date('2026-11-28T00:00:00Z')), { earliest: firstDaily, latest: firstDaily });
+  assert.deepEqual(archiveRange(new Date('2026-11-28T00:00:00Z')), { earliest: '2025-11-28', latest: '2026-11-28' });
   assert.deepEqual(archiveRange(new Date('2028-03-01T01:30:00+02:00')), {
     earliest: '2027-03-01', latest: '2028-02-29'
   });

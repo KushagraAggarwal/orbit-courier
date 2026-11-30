@@ -18,3 +18,10 @@ dialog{color:var(--ink);background:#16233a;border:1px solid var(--edge);border-r
 #archive:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-bottom:10px;font-size:.8rem;color:var(--muted)}
 #archive input{font:inherit;color:var(--ink);background:#1a2944;border:1px solid var(--edge);border-radius:7px;padding:8px;min-height:38px}
 #dailyScore{color:var(--lime)}
+.daily-entry{background:var(--lime);color:#16240d;border-color:var(--lime)}
+#pickerDaily{width:100%;margin-top:12px;text-align:left}
+#pickerDaily small{display:block;font-weight:500}
+.archive-controls{display:flex;align-items:center;gap:5px}
+.archive-controls button{padding:4px 10px}
+.brand{flex-shrink:0}
+@media(max-width:359px){header{flex-wrap:wrap}.header-actions{margin-left:auto}}
