@@ -15,13 +15,11 @@ h1{margin:2px 0 6px;font-size:clamp(25px,7vw,34px);line-height:1.08;letter-spaci
 dialog{color:var(--ink);background:#16233a;border:1px solid var(--edge);border-radius:16px;width:min(92%,450px);max-height:85vh;padding:18px}dialog::backdrop{background:#040711c9}.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:14px}.levels button{display:grid;min-height:53px}.levels small{font-size:.68rem;color:var(--lime);white-space:nowrap}.end{margin-top:14px}
 @media(prefers-reduced-motion:reduce){.running .ship{animation:none}}
 .header-actions{display:flex;gap:6px}
-#archive:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-bottom:10px;font-size:.8rem;color:var(--muted)}
-#archive input{font:inherit;color:var(--ink);background:#1a2944;border:1px solid var(--edge);border-radius:7px;padding:8px;min-height:38px}
-#dailyScore{color:var(--lime)}
+#dailyScore{color:var(--lime);font-size:.8rem;margin-bottom:8px}
 .daily-entry{background:var(--lime);color:#16240d;border-color:var(--lime)}
 #pickerDaily{width:100%;margin-top:12px;text-align:left}
 #pickerDaily small{display:block;font-weight:500}
-.archive-controls{display:flex;align-items:center;gap:5px}
-.archive-controls button{padding:4px 10px}
 .brand{flex-shrink:0}
 @media(max-width:359px){header{flex-wrap:wrap}.header-actions{margin-left:auto}}
+.mission-range{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:.85rem;color:var(--muted)}
+.mission-range select{font:inherit;color:var(--ink);background:#1a2944;border:1px solid var(--edge);border-radius:7px;padding:8px;min-height:44px}

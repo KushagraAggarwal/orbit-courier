@@ -34,23 +34,15 @@ test('the campaign supports hints, editing, collision recovery and saved stars',
   await expect(page.getByRole('button', { name: /Launchpad.*Best route/ })).toBeVisible();
 });
 
-test('daily puzzles can be completed, replayed and re-opened from the archive', async ({ page }) => {
+test('daily puzzles can be replayed today and rotate at UTC midnight', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2027-12-03T04:00:00Z'));
   await page.goto('/');
   await button(page, 'Missions').click();
-  await page.getByRole('button', { name: /Play Daily Challenges/ }).click();
-  await expect(page.getByText('DAILY CHALLENGE · 2027-12-03')).toBeVisible();
-  await expect(button(page, 'Next day')).toBeDisabled();
-  await button(page, 'Previous day').click();
-  await expect(page.getByText('DAILY CHALLENGE · 2027-12-02')).toBeVisible();
-  await button(page, 'Next day').click();
-  await expect(page.getByText('DAILY CHALLENGE · 2027-12-03')).toBeVisible();
-  const archive = page.getByLabel('Daily archive · 366 puzzles');
-  await expect(archive).toHaveAttribute('min', '2026-12-03');
-  await expect(archive).toHaveAttribute('max', '2027-12-03');
-  const date = '2027-12-02';
-  await archive.fill(date);
+  await page.getByRole('button', { name: /Play Today/ }).click();
+  const date = '2027-12-03';
   await expect(page.getByText('DAILY CHALLENGE · ' + date)).toBeVisible();
+  await expect(page.locator('input[type=date]')).toHaveCount(0);
+  await expect(button(page, 'Previous day')).toHaveCount(0);
 
   const map = dailyMission(date);
   await plot(page, shortest(map, { pos: map.start, cargo: false }));
@@ -63,8 +55,11 @@ test('daily puzzles can be completed, replayed and re-opened from the archive', 
 
   await page.reload();
   await button(page, 'Daily Challenge').click();
-  await archive.fill(date);
   await expect(page.getByText('★ Best route', { exact: true })).toBeVisible();
+  await page.clock.setFixedTime(new Date('2027-12-04T00:00:00Z'));
+  await button(page, 'Daily Challenge').click();
+  await expect(page.getByText('DAILY CHALLENGE · 2027-12-04')).toBeVisible();
+  await expect(page.getByText('★ Best route', { exact: true })).toHaveCount(0);
 });
 
 test('the narrow layout keeps flight controls inside the viewport', async ({ page }) => {
@@ -77,4 +72,18 @@ test('the narrow layout keeps flight controls inside the viewport', async ({ pag
   await expect(button(page, '×2')).toHaveAttribute('aria-pressed', 'true');
   await button(page, 'Right').click();
   await expect(page.getByRole('button', { name: /Remove command 1: right 2 tiles/ })).toBeVisible();
+});
+
+test('the mission picker reaches the new campaign levels and level 100', async ({ page }) => {
+  await page.goto('/');
+  await button(page, 'Missions').click();
+  await expect(page.getByRole('dialog', { name: 'Campaign · 100 missions' })).toBeVisible();
+  await page.getByRole('button', { name: /^13\. Debris lanes 1/ }).click();
+  await expect(page.getByText('MISSION 13 / 100')).toBeVisible();
+  await button(page, 'Missions').click();
+  await page.getByLabel('Mission range').selectOption('80');
+  await page.getByRole('button', { name: /^100\. Deep space 22/ }).click();
+  await expect(page.getByText('MISSION 100 / 100')).toBeVisible();
+  await button(page, 'Hint').click();
+  await expect(page.getByRole('status')).toContainText('as your next command');
 });

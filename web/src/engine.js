@@ -1,4 +1,4 @@
-'use strict';
+import { extraMissions } from './campaign.js';
 
 export const missions = [
   ['Launchpad', 'Pick up the cargo, then reach the dock. Tap arrows to queue a plan and press Launch.', ['S.C.D','.....','.....']],
@@ -12,7 +12,8 @@ export const missions = [
   ['Far orbit', 'Combine repeats, turns and cargo gates to earn an efficiency star.', ['S..#..D','.#.#G##','...#...','#..G.#.','..C....']],
   ['The relay', 'The dock can wait. First find the shortest program that collects the cargo.', ['S.#...D','..#.G#.','.#..##.','...#...','.#.C.#.','.......']],
   ['Twin locks', 'Look for stretches you can combine with ×2 after the gates open.', ['S..#.GD','.#...#.','...#G..','##.#.#.','C..#...','.......']],
-  ['Last light', 'Choose your route, then see if you can match the fewest possible commands.', ['S..#..D','##.#.G#','...#...','.#...#.','.#.#.#.','C......']]
+  ['Last light', 'Choose your route, then see if you can match the fewest possible commands.', ['S..#..D','##.#.G#','...#...','.#...#.','.#.#.#.','C......']],
+  ...extraMissions
 ];
 export const arrows = ['↑', '→', '↓', '←'];
 const directions = [[0,-1],[1,0],[0,1],[-1,0]];

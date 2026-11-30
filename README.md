@@ -2,7 +2,7 @@
 
 Orbit Courier is a short flight-programming puzzle game for ages 10–18. Plot a route, collect cargo, and dock. Rework the route to match the fewest possible commands and earn a star.
 
-The campaign has 12 hand-built missions. Daily mode generates a board from the current UTC date, so players on the same date get the same puzzle. It alternates between three board types and offers a rolling 366-day archive. Players can access all 366 archive dates immediately. The generator tests cover 365 dates before launch and the first 730 dates from launch. Daily boards are created on the device and do not require a scheduler, server, or future content uploads. Keep the generator for existing dates stable so saved scores continue to match their boards.
+The campaign has 100 missions. It starts with the 12 original missions and adds 88 fixed boards in four difficulty tiers. Daily Challenge offers one shared puzzle per UTC date and allows replays of that day’s board. It rotates through three board types at midnight UTC. Daily boards are generated on the device without a server or scheduler. Keep the campaign order and the daily generator stable so saved scores continue to match their boards.
 
 ## Project layout
 

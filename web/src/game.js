@@ -1,5 +1,5 @@
 import { arrows, delivered, limit, missions, move, parse, shortest } from './engine.js';
-import { archiveRange, dailyMission, shiftDate } from './daily.js';
+import { dailyMission, utcDate } from './daily.js';
 import { loadScores, recordScore } from './storage.js';
 
 const byId = id => document.getElementById(id);
@@ -39,27 +39,16 @@ function select(number, dailyDate = null) {
   board.replaceChildren(...tiles);
   drawBoard();
   drawPlan();
-  drawArchive();
+  drawDailyScore();
   say('Queue a direction to plot your flight.');
 }
-function drawArchive() {
-  byId('archive').hidden = !date;
-  if (!date) return;
-  const { earliest, latest } = archiveRange();
-  const field = byId('date');
-  field.min = earliest;
-  field.max = latest;
-  field.value = date;
-  drawArchiveControls();
+function drawDailyScore() {
+  const label = byId('dailyScore');
+  label.hidden = !date;
   const score = best['daily:' + date];
-  byId('dailyScore').textContent = score
+  label.textContent = score
     ? (score === ideal.length ? '★ Best route' : 'Best: ' + score + ' commands')
-    : 'UTC · New puzzle each day';
-}
-function drawArchiveControls() {
-  const { earliest, latest } = archiveRange();
-  byId('previousDay').disabled = busy || !date || date <= earliest;
-  byId('nextDay').disabled = busy || !date || date >= latest;
+    : 'New puzzle at 00:00 UTC';
 }
 function drawBoard() {
   board.classList.toggle('running', busy);
@@ -98,8 +87,6 @@ function drawPlan() {
   byId('hint').disabled = busy;
   byId('missions').disabled = busy;
   byId('daily').disabled = busy;
-  byId('date').disabled = busy;
-  drawArchiveControls();
   program.replaceChildren();
   if (!plan.length) {
     const empty = document.createElement('p');
@@ -134,7 +121,7 @@ function queue(dir) {
 }
 function finish(commands) {
   recordScore(best, date ? 'daily:' + date : index, commands, storage);
-  drawArchive();
+  drawDailyScore();
   const optimal = commands === ideal.length;
   byId('resultTitle').textContent = optimal ? '★ Perfect delivery' : 'Cargo delivered!';
   byId('learn').textContent = optimal
@@ -146,6 +133,10 @@ function finish(commands) {
 }
 const pause = () => new Promise(resolve => setTimeout(resolve, 260));
 async function launch() {
+  if (date && date !== utcDate()) {
+    openDaily();
+    return;
+  }
   busy = true;
   repeat = false;
   state = { pos: map.start, cargo: false };
@@ -192,21 +183,41 @@ function hint() {
   const path = shortest(map, here);
   say(path?.length ? 'Try ' + commandText(path[0]) + ' as your next command.' : 'Clear the plan and try a different route.');
 }
-function openPicker() {
-  byId('levels').replaceChildren(...missions.map((mission, number) => {
+const missionsPerPage = 20;
+const missionRange = byId('missionRange');
+byId('campaignHeading').textContent = 'Campaign · ' + missions.length + ' missions';
+
+for (let start = 0; start < missions.length; start += missionsPerPage) {
+  const last = Math.min(start + missionsPerPage, missions.length);
+  missionRange.add(new Option((start + 1) + '–' + last, String(start)));
+}
+
+function drawMissionPage() {
+  const start = Number(missionRange.value);
+  byId('levels').replaceChildren(...missions.slice(start, start + missionsPerPage).map((mission, offset) => {
+    const number = start + offset;
     const button = document.createElement('button');
     const name = document.createElement('span');
     const medal = document.createElement('small');
-    const nextMap = parse(number);
     name.textContent = (number + 1) + '. ' + mission[0];
     medal.textContent = !best[number] ? 'Unplayed'
-      : best[number] === shortest(nextMap, { pos: nextMap.start, cargo: false }).length ? '★ Best route' : '✓ Delivered';
+      : best[number] === campaignTarget(number) ? '★ Best route' : '✓ Delivered';
     button.append(name, medal);
     button.onclick = () => { picker.close(); select(number); };
     return button;
   }));
+}
+function campaignTarget(number) {
+  const map = parse(number);
+  return shortest(map, { pos: map.start, cargo: false }).length;
+}
+function openPicker() {
+  const mission = date ? firstUnplayed() : index;
+  missionRange.value = String(Math.floor(mission / missionsPerPage) * missionsPerPage);
+  drawMissionPage();
   picker.showModal();
 }
+missionRange.onchange = drawMissionPage;
 directionButtons.forEach(button => { button.onclick = () => queue(Number(button.dataset.dir)); });
 byId('boost').onclick = () => { repeat = !repeat; drawPlan(); };
 byId('clear').onclick = () => {
@@ -222,22 +233,25 @@ byId('hint').onclick = hint;
 byId('missions').onclick = openPicker;
 function openDaily() {
   if (picker.open) picker.close();
-  select(null, archiveRange().latest);
+  select(null, utcDate());
 }
 byId('daily').onclick = openDaily;
 byId('pickerDaily').onclick = openDaily;
-byId('previousDay').onclick = () => select(null, shiftDate(date, -1));
-byId('nextDay').onclick = () => select(null, shiftDate(date, 1));
-byId('date').onchange = event => {
-  if (event.target.value && event.target.validity.valid) select(null, event.target.value);
-};
 byId('closePicker').onclick = () => picker.close();
-byId('replay').onclick = () => { result.close(); select(index, date); };
+byId('replay').onclick = () => { result.close(); if (date) openDaily(); else select(index); };
 byId('next').onclick = () => {
   result.close();
-  if (date) return;
+  if (date) {
+    if (date !== utcDate()) openDaily();
+    return;
+  }
   if (index + 1 < missions.length) select(index + 1);
   else openPicker();
 };
-const firstUnplayed = missions.findIndex((_, number) => !best[number]);
-select(Math.max(0, firstUnplayed));
+function firstUnplayed() {
+  return Math.max(0, missions.findIndex((_, number) => !best[number]));
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && date && !busy && !result.open && !picker.open && date !== utcDate()) openDaily();
+});
+select(firstUnplayed());

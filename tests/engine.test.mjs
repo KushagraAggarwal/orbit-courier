@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { delivered, limit, makeMap, missions, move, parse, shortest } from '../web/src/engine.js';
-import { archiveRange, dailyMission, utcDate } from '../web/src/daily.js';
+import { dailyMission, utcDate } from '../web/src/daily.js';
 import { loadScores, recordScore } from '../web/src/storage.js';
 
 function checkSolution(map) {
@@ -20,7 +20,7 @@ function checkSolution(map) {
 }
 
 test('all 12 campaign routes match their known optimal command counts', () => {
-  assert.deepEqual(missions.map((_, i) => checkSolution(parse(i))), [4, 6, 8, 3, 5, 3, 6, 8, 7, 9, 10, 11]);
+  assert.deepEqual(missions.slice(0, 12).map((_, i) => checkSolution(parse(i))), [4, 6, 8, 3, 5, 3, 6, 8, 7, 9, 10, 11]);
 });
 
 test('a courier cannot cross walls, edges, or a cargo gate before pickup', () => {
@@ -64,12 +64,25 @@ test('365 archive dates and 730 launch and future dates have distinct playable m
   assert.equal(themes.size, 3);
 });
 
-test('the archive uses UTC, retains 366 dates and rejects impossible dates', () => {
-  assert.deepEqual(archiveRange(new Date('2026-11-28T00:00:00Z')), { earliest: '2025-11-28', latest: '2026-11-28' });
-  assert.deepEqual(archiveRange(new Date('2028-03-01T01:30:00+02:00')), {
-    earliest: '2027-03-01', latest: '2028-02-29'
-  });
+test('Daily Challenge dates use UTC and impossible dates are rejected', () => {
+  assert.equal(utcDate(new Date('2028-03-01T01:30:00+02:00')), '2028-02-29');
   assert.throws(() => dailyMission('2027-02-29'), RangeError);
+});
+
+test('the campaign contains 100 distinct playable boards in four new difficulty tiers', () => {
+  assert.equal(missions.length, 100);
+  const boards = new Set();
+  const tiers = [[7, 8], [9, 10], [11, 12], [13, limit]];
+  for (let i = 0; i < missions.length; i++) {
+    const map = parse(i);
+    const signature = map.width + ':' + map.tiles;
+    assert.ok(!boards.has(signature), 'duplicate campaign level ' + (i + 1));
+    boards.add(signature);
+    const count = checkSolution(map);
+    if (i < 12) continue;
+    const [min, max] = tiers[Math.floor((i - 12) / 22)];
+    assert.ok(count >= min && count <= max, 'wrong tier for level ' + (i + 1));
+  }
 });
 
 test('scores preserve old campaign progress, keep the fastest route and tolerate storage failures', () => {
